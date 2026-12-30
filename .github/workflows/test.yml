@@ -1,0 +1,27 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - run: uvx ruff check . && uvx ruff format --check .
+      - run: uv run --no-project --python 3.12 --with pytest,pytest-asyncio,aiohttp,av,numpy,pillow pytest
+        working-directory: tests
+
+  comfyui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+      - run: sh tests/comfyui.sh "$RUNNER_TEMP/comfyui" 8200
