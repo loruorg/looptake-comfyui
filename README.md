@@ -86,6 +86,7 @@ video of 2 seconds that starts on it.
 - The frames and references that you connect go to your asset library first. A cloud model must be able to reach the
   storage of your server to read them.
 - Looptake nodes in one workflow run one after the other.
+- When ComfyUI runs with `--multi-user`, the nodes read the settings of the `default` user only.
 
 Looptake also works the other way around: it can [run your ComfyUI workflows as image and video
 models](https://looptake.com/developers/docs/providers).
