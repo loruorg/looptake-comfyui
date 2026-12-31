@@ -70,7 +70,8 @@ class FakeLooptake:
                 web.put("/storage/{id}", self._store),
                 web.post(f"{api}/uploads/{{id}}/complete", self._complete),
                 web.get("/media/{name}", self._media),
-                web.get("/away", self._away),
+                web.route("*", "/away", self._away),
+                web.get("/loop", self._loop),
                 web.get("/files/{id}", self._file),
             ]
         )
@@ -129,7 +130,11 @@ class FakeLooptake:
         return data({"id": id, "url": f"{origin(request)}/files/{id}", "name": (await request.json())["name"]}, 201)
 
     async def _away(self, request: web.Request) -> web.Response:
+        assert "Authorization" not in request.headers or request.method == "POST"
         raise web.HTTPFound("/media/image")
+
+    async def _loop(self, request: web.Request) -> web.Response:
+        raise web.HTTPFound("/loop")
 
     async def _media(self, request: web.Request) -> web.Response:
         return web.Response(body=media(request.match_info["name"]))

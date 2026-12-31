@@ -6,10 +6,10 @@ import json
 import socket
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 from typing import Any, TypeVar
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import aiohttp
 from typing_extensions import Self
@@ -18,6 +18,7 @@ DEFAULT_SERVER = "https://looptake.com/api/v1"
 SERVER_FILE = "looptake-server.txt"
 KEY_SETTING = "looptake.apiKey"
 ATTEMPTS = 3
+REDIRECTS = 3
 FIRST_PAUSE_SECONDS = 1.0
 # A longer wait than this is an error that the user reads, not a pause.
 LONGEST_PAUSE_SECONDS = 120.0
@@ -111,7 +112,8 @@ class Client:
         return item["outputs"]
 
     async def download(self, url: str) -> bytes:
-        return await self._request("GET", url, {})
+        """The bytes of a result. A server without a CDN answers with a redirect to its storage."""
+        return await self._request("GET", url, {}, redirects=REDIRECTS)
 
     def _need_key(self) -> None:
         if not self._key:
@@ -136,21 +138,26 @@ class Client:
                 f"{self._server} is not the address of a Looptake API. Check the address in {SERVER_FILE}."
             ) from None
 
-    async def _request(self, method: str, url: str, headers: dict[str, str], data: bytes | None = None) -> bytes:
+    async def _request(
+        self, method: str, url: str, headers: dict[str, str], data: bytes | None = None, redirects: int = 0
+    ) -> bytes:
         """The body of the answer. Tries again when the server is busy or does not answer."""
         host = urlsplit(url).netloc
         for attempt in range(1, ATTEMPTS + 1):
             pause = FIRST_PAUSE_SECONDS * 2 ** (attempt - 1)
             try:
                 await self._watch(self._check_address(url))
-                status, wait, body = await self._watch(self._send(method, url, headers, data))
+                status, answer, body = await self._watch(self._send(method, url, headers, data))
             except (aiohttp.ClientError, asyncio.TimeoutError) as error:
                 if attempt == ATTEMPTS:
                     raise LooptakeError(f"{host} did not answer ({type(error).__name__}). Try again later.") from None
             else:
                 if 200 <= status < 300:
                     return body
-                pause = max(pause, wait)
+                if status in (301, 302, 303, 307, 308) and redirects and "Location" in answer:
+                    return await self._request(method, urljoin(url, answer["Location"]), headers, data, redirects - 1)
+                wait = answer.get("Retry-After", "")
+                pause = max(pause, float(wait) if wait.isdigit() else 0.0)
                 busy = status == 429 or status >= 500
                 if not busy or attempt == ATTEMPTS or pause > LONGEST_PAUSE_SECONDS:
                     raise LooptakeError(refusal(host, status, body))
@@ -172,10 +179,11 @@ class Client:
         if parts.scheme != "https" or parts.port not in (None, 443) or not public:
             raise LooptakeError(f"Looptake gave the address {parts.netloc}, which is not a public HTTPS address.")
 
-    async def _send(self, method: str, url: str, headers: dict[str, str], data: bytes | None) -> tuple[int, float, bytes]:
+    async def _send(
+        self, method: str, url: str, headers: dict[str, str], data: bytes | None
+    ) -> tuple[int, Mapping[str, str], bytes]:
         async with self._session.request(method, url, headers=headers, data=data, allow_redirects=False) as answer:
-            wait = answer.headers.get("Retry-After", "")
-            return answer.status, float(wait) if wait.isdigit() else 0.0, await answer.read()
+            return answer.status, answer.headers, await answer.read()
 
     async def _watch(self, work: Awaitable[T]) -> T:
         """Waits for `work`, and drops it when `tick` raises."""

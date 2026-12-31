@@ -141,7 +141,24 @@ async def test_looptake_cloud_leads_to_public_https_only(address: str) -> None:
             await looptake.download(address)
 
 
-async def test_a_redirect_is_not_followed(server: str) -> None:
+async def test_a_download_follows_a_redirect_to_the_storage(server: str) -> None:
     async with Client(server, KEY) as looptake:
+        assert (await looptake.download(server.replace("/api/v1", "/away")))[:4] == b"\x89PNG"
         with pytest.raises(LooptakeError, match="answered with the status 302"):
-            await looptake.download(server.replace("/api/v1", "/away"))
+            await looptake.download(server.replace("/api/v1", "/loop"))
+
+
+async def test_a_call_with_the_key_follows_no_redirect(server: str) -> None:
+    async with Client(server.replace("/api/v1", "/away?"), KEY) as looptake:
+        with pytest.raises(LooptakeError, match="answered with the status 302"):
+            await looptake.generate(BODY, ignore)
+
+
+async def test_a_redirect_of_looptake_cloud_stays_public(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def send(*_: object) -> tuple[int, dict[str, str], bytes]:
+        return 302, {"Location": "https://10.0.0.8/a"}, b""
+
+    async with Client(DEFAULT_SERVER, KEY) as looptake:
+        monkeypatch.setattr(looptake, "_send", send)
+        with pytest.raises(LooptakeError, match="10.0.0.8, which is not a public HTTPS address"):
+            await looptake.download("https://1.1.1.1/a")
