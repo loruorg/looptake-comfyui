@@ -1,7 +1,7 @@
 [project]
 name = "looptake"
 description = "Make images, videos, speech and music in ComfyUI with the models of Looptake, the open-source AI video studio with every Higgsfield feature. Works with your own server or Looptake Cloud, and saves local renders to its asset library."
-version = "1.0.0"
+version = "1.0.1"
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.10"
