@@ -20,7 +20,7 @@ It needs ComfyUI 0.3.60 or later and no other packages.
 ## Set up
 
 1. In Looptake, open **Settings > Developers** and make an API key. Your own server has keys for everyone. Looptake
-   Cloud has them in each paid plan.
+   Cloud has them in every plan, also Free.
 2. In ComfyUI, open **Settings > Looptake** and paste the key.
 3. For your own server, make the file `looptake-server.txt` in the `user` folder of ComfyUI, with its address as the only
    line, such as `https://video.example.com`. Without this file, the nodes use Looptake Cloud.
