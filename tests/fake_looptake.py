@@ -70,6 +70,7 @@ class FakeLooptake:
                 web.put("/storage/{id}", self._store),
                 web.post(f"{api}/uploads/{{id}}/complete", self._complete),
                 web.get("/media/{name}", self._media),
+                web.get("/away", self._away),
                 web.get("/files/{id}", self._file),
             ]
         )
@@ -77,6 +78,7 @@ class FakeLooptake:
 
     async def _models(self, request: web.Request) -> web.Response:
         assert request.query["available"] == "true"
+        assert "Authorization" not in request.headers
         return data({"models": [entry for entry in MODELS if entry["kind"] == request.query["kind"]]})
 
     async def _start(self, request: web.Request) -> web.Response:
@@ -125,6 +127,9 @@ class FakeLooptake:
     async def _complete(self, request: web.Request) -> web.Response:
         id = request.match_info["id"]
         return data({"id": id, "url": f"{origin(request)}/files/{id}", "name": (await request.json())["name"]}, 201)
+
+    async def _away(self, request: web.Request) -> web.Response:
+        raise web.HTTPFound("/media/image")
 
     async def _media(self, request: web.Request) -> web.Response:
         return web.Response(body=media(request.match_info["name"]))

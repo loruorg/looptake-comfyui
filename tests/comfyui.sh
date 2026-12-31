@@ -17,7 +17,8 @@ cd "$folder"
 }
 ln -sfn "$nodes" ComfyUI/custom_nodes/looptake
 rm -rf test-user && mkdir -p test-user/default
-echo "{\"looptake.server\": \"http://127.0.0.1:$api\", \"looptake.apiKey\": \"lt_live_test\"}" >test-user/default/comfy.settings.json
+echo '{"looptake.apiKey": "lt_live_test"}' >test-user/default/comfy.settings.json
+echo "http://127.0.0.1:$api" >test-user/looptake-server.txt
 .venv/bin/python "$nodes/tests/fake_looptake.py" "$api" >fake.log 2>&1 &
 fake=$!
 .venv/bin/python ComfyUI/main.py --cpu --port "$port" --user-directory "$PWD/test-user" --disable-auto-launch >comfyui.log 2>&1 &

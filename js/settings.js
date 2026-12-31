@@ -13,13 +13,5 @@ app.registerExtension({
       attrs: { type: "password", autocomplete: "off" },
       defaultValue: "",
     },
-    {
-      id: "looptake.server",
-      category: ["Looptake", "Connection", "Server address"],
-      name: "Server address",
-      tooltip: "Your own Looptake server, such as https://video.example.com, or Looptake Cloud: https://looptake.com",
-      type: "text",
-      defaultValue: "https://looptake.com",
-    },
   ],
 });

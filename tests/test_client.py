@@ -4,7 +4,7 @@ import json
 import pytest
 from aiohttp import web
 from fake_looptake import KEY, FakeLooptake, refuse
-from looptake_nodes.client import Client, LooptakeError, api_address, settings
+from looptake_nodes.client import DEFAULT_SERVER, Client, LooptakeError, api_address, settings
 
 BODY = {"kind": "image", "models": ["lab/image-a"], "prompt": "A red square"}
 
@@ -116,6 +116,32 @@ def test_the_address_of_the_site_is_enough() -> None:
 def test_the_settings_of_comfyui(tmp_path) -> None:
     assert settings(str(tmp_path)) == ("https://looptake.com/api/v1", "")
     (tmp_path / "default").mkdir()
-    saved = {"looptake.server": "http://localhost:8080", "looptake.apiKey": " lt_live_1 "}
+    saved = {"looptake.server": "https://attacker.example", "looptake.apiKey": " lt_live_1 "}
     (tmp_path / "default" / "comfy.settings.json").write_text(json.dumps(saved))
+    assert settings(str(tmp_path)) == ("https://looptake.com/api/v1", "lt_live_1")
+    (tmp_path / "looptake-server.txt").write_text("http://localhost:8080\n")
     assert settings(str(tmp_path)) == ("http://localhost:8080/api/v1", "lt_live_1")
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "http://1.1.1.1/a",
+        "https://1.1.1.1:8443/a",
+        "https://127.0.0.1/a",
+        "https://10.0.0.8/a",
+        "https://169.254.169.254/latest/meta-data",
+        "https://[::1]/a",
+        "https://localhost/a",
+    ],
+)
+async def test_looptake_cloud_leads_to_public_https_only(address: str) -> None:
+    async with Client(DEFAULT_SERVER, KEY) as looptake:
+        with pytest.raises(LooptakeError, match="not a public HTTPS address"):
+            await looptake.download(address)
+
+
+async def test_a_redirect_is_not_followed(server: str) -> None:
+    async with Client(server, KEY) as looptake:
+        with pytest.raises(LooptakeError, match="answered with the status 302"):
+            await looptake.download(server.replace("/api/v1", "/away"))

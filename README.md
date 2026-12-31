@@ -22,10 +22,12 @@ It needs ComfyUI 0.3.60 or later and no other packages.
 1. In Looptake, open **Settings > Developers** and make an API key. Your own server has keys for everyone. Looptake
    Cloud has them in each paid plan.
 2. In ComfyUI, open **Settings > Looptake** and paste the key.
-3. For your own server, change **Server address** to its address, such as `https://video.example.com`.
+3. For your own server, make the file `looptake-server.txt` in the `user` folder of ComfyUI, with its address as the only
+   line, such as `https://video.example.com`. Without this file, the nodes use Looptake Cloud.
 4. On a node, press the refresh button under `model` to read the models of your server.
 
-ComfyUI keeps the key in your user folder. It is never in a workflow, so you can share your workflows.
+ComfyUI keeps the key in your user folder. It is never in a workflow, so you can share your workflows. The server address
+is in a file because everyone who can open your ComfyUI can change its settings, and could send your key to another server.
 
 ## Nodes
 
@@ -93,8 +95,9 @@ models](https://looptake.com/developers/docs/providers).
 
 ## What it sends
 
-The nodes send your prompts, frames and saved files to the server address in your settings, and to the storage address
-that this server gives for each upload. Images go out as PNG and videos as MP4, without your workflow in the file. There is no
+The nodes send your prompts, frames and saved files to Looptake Cloud or to the server in `looptake-server.txt`, and to the
+storage address that this server gives for each upload. Only the server gets your API key. With Looptake
+Cloud, the nodes accept public HTTPS addresses only. Images go out as PNG and videos as MP4, without your workflow in the file. There is no
 telemetry. See the [Looptake privacy policy](https://looptake.com/privacy).
 
 ## Tests
