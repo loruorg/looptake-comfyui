@@ -1,7 +1,7 @@
 [project]
 name = "looptake"
 description = "Make images, videos, speech and music in ComfyUI with the models of Looptake, the open-source AI video studio with every Higgsfield feature. Works with your own server or Looptake Cloud, and saves local renders to its asset library."
-version = "1.0.1"
+version = "1.0.2"
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.10"
@@ -10,14 +10,14 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://looptake.com/integrations/comfyui"
-Repository = "https://github.com/loruorg/looptake-comfyui"
-Documentation = "https://github.com/loruorg/looptake-comfyui#readme"
-"Bug Tracker" = "https://github.com/loruorg/looptake-comfyui/issues"
+Repository = "https://github.com/looptake/looptake-comfyui"
+Documentation = "https://github.com/looptake/looptake-comfyui#readme"
+"Bug Tracker" = "https://github.com/looptake/looptake-comfyui/issues"
 
 [tool.comfy]
 PublisherId = "looptake"
 DisplayName = "Looptake: AI Video Studio"
-Icon = "https://raw.githubusercontent.com/loruorg/looptake-comfyui/main/assets/icon.png"
+Icon = "https://raw.githubusercontent.com/looptake/looptake-comfyui/main/assets/icon.png"
 requires-comfyui = ">=0.3.60"
 
 [tool.ruff]

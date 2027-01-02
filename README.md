@@ -2,10 +2,10 @@
 
 Make images, videos, speech and music in ComfyUI with the models of your [Looptake](https://looptake.com) server, and
 save your local renders to its asset library. Looptake is an open-source AI video studio with every Higgsfield feature.
-You can [host it yourself](https://github.com/loruorg/looptake) for free with your own provider keys or local models,
+You can [host it yourself](https://github.com/looptake/looptake) for free with your own provider keys or local models,
 or use Looptake Cloud, the hosted version.
 
-![A ComfyUI workflow: a Looptake node makes an image of a paper boat, and a second one makes a video that starts on it](https://raw.githubusercontent.com/loruorg/looptake-comfyui/main/assets/workflow.png)
+![A ComfyUI workflow: a Looptake node makes an image of a paper boat, and a second one makes a video that starts on it](https://raw.githubusercontent.com/looptake/looptake-comfyui/main/assets/workflow.png)
 
 ## Install
 
@@ -107,24 +107,24 @@ runs each node. For the unit tests, install `pytest pytest-asyncio aiohttp av nu
 
 ## Help
 
-Open an [issue](https://github.com/loruorg/looptake-comfyui/issues) or write to contact@looptake.com. Looptake is not
+Open an [issue](https://github.com/looptake/looptake-comfyui/issues) or write to contact@looptake.com. Looptake is not
 affiliated with ComfyUI.
 
 ## Star History
 
-<a href="https://gitdebt.com/loruorg/looptake-comfyui?ref=readme">
+<a href="https://gitdebt.com/looptake/looptake-comfyui?ref=readme">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.gitdebt.com/api/repos/loruorg/looptake-comfyui/chart.svg?theme=dark&animate=1" />
-    <img alt="Cumulative GitHub stars for loruorg/looptake-comfyui over time" src="https://api.gitdebt.com/api/repos/loruorg/looptake-comfyui/chart.svg?theme=light&animate=1" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.gitdebt.com/api/repos/looptake/looptake-comfyui/chart.svg?theme=dark&animate=1" />
+    <img alt="Cumulative GitHub stars for looptake/looptake-comfyui over time" src="https://api.gitdebt.com/api/repos/looptake/looptake-comfyui/chart.svg?theme=light&animate=1" />
   </picture>
 </a>
 
 ## Contributors
 
-<a href="https://gitdebt.com/loruorg/looptake-comfyui?ref=readme">
+<a href="https://gitdebt.com/looptake/looptake-comfyui?ref=readme">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.gitdebt.com/api/repos/loruorg/looptake-comfyui/stats/contributors.svg?theme=dark&animate=1" />
-    <img alt="Everyone who has landed commits in loruorg/looptake-comfyui, ranked by commit count" src="https://api.gitdebt.com/api/repos/loruorg/looptake-comfyui/stats/contributors.svg?theme=light&animate=1" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.gitdebt.com/api/repos/looptake/looptake-comfyui/stats/contributors.svg?theme=dark&animate=1" />
+    <img alt="Everyone who has landed commits in looptake/looptake-comfyui, ranked by commit count" src="https://api.gitdebt.com/api/repos/looptake/looptake-comfyui/stats/contributors.svg?theme=light&animate=1" />
   </picture>
 </a>
 
